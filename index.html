@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redefine Meat | מודל בחירת מדינת יעד באירופה</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="brand-title">מודל בחירת מדינת יעד באירופה</div>
+    <div class="brand-sub">Redefine Meat · סמינר בשיווק, אוניברסיטת רייכמן</div>
+  </div>
+  <details class="downloads">
+    <summary>הורדות</summary>
+    <div class="dl-menu">
+      <a href="downloads/redefine_meat_database.xlsx" download><b>מסד הנתונים המלא (Excel)</b><span>כל התצפיות, המקורות, המדדים, ציוני המודל ואימות הדוח, בגיליונות מסודרים</span></a>
+      <a href="downloads/redefine_meat_market.sqlite" download><b>מסד הנתונים (SQLite)</b><span>לשאילתות SQL. נפתח ב-DB Browser for SQLite</span></a>
+      <a href="downloads/redefine_meat_raw_data.zip" download><b>חבילה מלאה (ZIP)</b><span>נתונים גולמיים, קובצי CSV, רשימת המקורות, והמצגת ב-PDF וב-PowerPoint</span></a>
+      <a href="downloads/Redefine_Meat_model.pptx" download><b>המצגת (PowerPoint)</b><span>16 שקפים: המודל, הנתונים, החלופות והאימות</span></a>
+      <a href="downloads/Redefine_Meat_model.pdf" download><b>המצגת (PDF)</b><span>אותה מצגת, לקריאה ולהדפסה</span></a>
+    </div>
+  </details>
+  <nav id="tabs" role="tablist">
+    <button data-tab="model" class="active">המודל</button>
+    <button data-tab="compare">השוואת מדינות</button>
+    <button data-tab="country">כרטיס מדינה</button>
+    <button data-tab="data">הנתונים</button>
+    <button data-tab="sources">מקורות</button>
+    <button data-tab="method">מתודולוגיה</button>
+    <button data-tab="verify">אימות דוח שלב א׳</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-model" class="tab active">
+    <div class="stats" id="stats"></div>
+    <div class="layout">
+      <aside class="panel controls">
+        <h2>1. שאלון העדפות</h2>
+        <p class="hint">כל תשובה משנה את המשקל של שבעת ממדי המודל. אפשר לדלג על שאלות.</p>
+        <div id="questions"></div>
+        <h2>2. משקלות הממדים</h2>
+        <p class="hint">המשקלות נגזרים מהשאלון. אפשר לכוון אותם ידנית.</p>
+        <div id="weights"></div>
+        <div class="row-buttons">
+          <button id="btn-reset" class="ghost">איפוס</button>
+          <button id="btn-equal" class="ghost">משקלות שווים</button>
+        </div>
+        <h2>3. הגדרות</h2>
+        <div id="options"></div>
+      </aside>
+      <div class="results">
+        <div class="panel hero" id="hero"></div>
+        <div class="panel">
+          <h2>שלוש החלופות האסטרטגיות</h2>
+          <p class="hint">כל חלופה היא המדינה הטובה ביותר לפי היגיון כניסה אחר, ולכן כל אחת חזקה בממד אחר. החלופה המסומנת היא הקרובה ביותר להעדפות שנבחרו.</p>
+          <div class="alts" id="alts"></div>
+          <div id="alt-table"></div>
+        </div>
+        <div class="panel">
+          <h2>דירוג כל המדינות לפי ההעדפות שנבחרו</h2>
+          <p class="hint">אורך כל פס הוא הציון הכולל (0–100). הצבעים מראים כמה תרם כל ממד.</p>
+          <div class="legend" id="legend"></div>
+          <div id="ranking"></div>
+          <details><summary>הצגה כטבלה</summary><div id="ranking-table"></div></details>
+        </div>
+        <div class="panel">
+          <h2>יציבות ההמלצה</h2>
+          <p class="hint">1,000 הרצות שבהן כל משקל משתנה באקראי בכ־±35%. מדינה שנשארת ראשונה ברוב ההרצות היא המלצה יציבה.</p>
+          <div id="robust"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-compare" class="tab">
+    <div class="panel">
+      <h2>השוואת מדינות</h2>
+      <p class="hint">בחרו עד שלוש מדינות.</p>
+      <div id="compare-pick" class="chips"></div>
+      <div class="compare-top">
+        <div id="compare-radar"></div>
+        <div id="compare-pillars"></div>
+      </div>
+      <div id="compare-table"></div>
+    </div>
+  </section>
+
+  <section id="tab-country" class="tab">
+    <div class="panel">
+      <div class="inline-controls">
+        <label>מדינה <select id="country-select"></select></label>
+      </div>
+      <div id="country-body"></div>
+    </div>
+  </section>
+
+  <section id="tab-data" class="tab">
+    <div class="panel">
+      <h2>דפדפן הנתונים</h2>
+      <p class="hint">כל תצפית במסד, עם המקור והציטוט שממנו נלקח המספר.</p>
+      <div class="inline-controls">
+        <label>מדינה <select id="f-country"></select></label>
+        <label>מקור <select id="f-source"></select></label>
+        <label>חיפוש במדד <input id="f-text" type="search" placeholder="למשל meat, vat, flexitarian"></label>
+        <label><input id="f-model" type="checkbox"> רק מדדי המודל</label>
+        <button id="btn-csv" class="ghost">הורדת התוצאה כ-CSV</button>
+      </div>
+      <div id="data-count" class="hint"></div>
+      <div id="data-table" class="scroll"></div>
+    </div>
+    <div class="panel">
+      <h2>שאילתות SQL</h2>
+      <p class="hint">המסד נטען בדפדפן. הטבלאות: countries, sources, indicators, observations, model_indicators, model_inputs, model_scores. אותו מסד נמצא גם בקובץ data/db/redefine_meat_market.sqlite.</p>
+      <div class="chips" id="sql-examples"></div>
+      <textarea id="sql-text" dir="ltr" rows="5" spellcheck="false"></textarea>
+      <div class="row-buttons"><button id="btn-sql">הרצה</button><span id="sql-status" class="hint"></span></div>
+      <div id="sql-result" class="scroll"></div>
+    </div>
+  </section>
+
+  <section id="tab-sources" class="tab">
+    <div class="panel">
+      <h2>מקורות המידע</h2>
+      <div class="stats" id="source-stats"></div>
+      <div class="inline-controls">
+        <label>סוג <select id="s-type"></select></label>
+        <label>חיפוש <input id="s-text" type="search" placeholder="כותרת או מפרסם"></label>
+      </div>
+      <div id="sources-table" class="scroll"></div>
+    </div>
+  </section>
+
+  <section id="tab-method" class="tab"><div class="panel prose" id="method-body"></div></section>
+
+  <section id="tab-verify" class="tab">
+    <div class="panel">
+      <h2>אימות דוח שלב א׳ מול המקורות</h2>
+      <p class="hint">כל טענה עובדתית בדוח נבדקה מול המקור שצוטט בה.</p>
+      <div class="stats" id="verify-stats"></div>
+      <div class="inline-controls"><label>סטטוס <select id="v-status"></select></label></div>
+      <div id="verify-table" class="scroll"></div>
+    </div>
+  </section>
+</main>
+
+<div id="tooltip" role="tooltip"></div>
+<footer>הנתונים נאספו ב־26 בדצמבר 2026. המודל הוא כלי תומך החלטה; הוא אינו מחליף נתוני מכירות פנימיים של החברה.</footer>
+
+<script src="data.js"></script>
+<script src="vendor/sql-wasm.js"></script>
+<script src="vendor/sql-wasm-b64.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
